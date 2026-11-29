@@ -5,7 +5,7 @@ PY ?= python3
 install:
 	$(PY) -m pip install -r requirements-dev.txt
 
-# Шлюз в pre-commit для агентов без хуков перед действием (срабатывает при AGENT_SESSION=1).
+# Гейт в pre-commit для агентов без хуков перед действием (срабатывает при AGENT_SESSION=1).
 hooks:
 	ln -sf ../../policy/pre-commit .git/hooks/pre-commit
 

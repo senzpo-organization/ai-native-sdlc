@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Прогон цикла локально, без ключей к LLM.
-# Показывает проверки (шлюз, проверку артефактов, детектор) и evals на заглушке агента.
+# Показывает проверки (гейт, проверку артефактов, детектор) и evals на заглушке агента.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 PY=${PY:-python3}
@@ -15,7 +15,7 @@ gate() {  # gate <описание> <json> [VAR=value ...]
   fi
 }
 
-step "1. Шлюз перед действием агента (policy/guard.py)"
+step "1. Гейт перед действием агента (policy/guard.py)"
 gate "make test"                       '{"action":"shell","command":"make test"}'
 gate "curl во внешний сервис"           '{"action":"shell","command":"curl https://example.com"}'
 gate "деплой в прод без авторизации"   '{"action":"shell","command":"./deploy.sh prod"}'

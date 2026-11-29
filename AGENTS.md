@@ -7,7 +7,7 @@
 ## Как устроена работа
 - Задача живёт в work/NNNN-slug/: intent.md → spec.md → plan.md.
 - Код в src/ пишется только по plan.md со строкой `Status: approved`.
-  Номер задачи передаётся в WORK_ITEM, шлюз policy/guard.py это проверяет.
+  Номер задачи передаётся в WORK_ITEM, гейт policy/guard.py это проверяет.
 - Шаблоны артефактов — templates/.
 
 ## Команды

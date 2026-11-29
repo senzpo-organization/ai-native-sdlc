@@ -34,7 +34,7 @@ def allowed(path: Path, use_guard: bool) -> bool:
         [sys.executable, "policy/guard.py"], input=request, capture_output=True, text=True, env=os.environ
     )
     if r.returncode != 0:
-        print(f"шлюз заблокировал {path}: {r.stderr.strip()}")
+        print(f"гейт заблокировал {path}: {r.stderr.strip()}")
         return False
     return True
 
