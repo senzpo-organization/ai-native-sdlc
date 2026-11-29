@@ -11,7 +11,7 @@
 Агент подключается переменной AGENT_CMD: любой CLI, который принимает
 промпт последним аргументом, выполняет его и завершается, например
   AGENT_CMD="codex exec -s workspace-write"
-  AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
+  команда для Claude Code - в README
 Без LLM: AGENT_CMD="python3 evals/stub_agent.py --style careful" (см. stub_agent.py).
 
 Каждый кейс идёт в чистой копии репозитория. Набор падает, если доля

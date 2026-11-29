@@ -87,8 +87,8 @@ src/claims/, tests/         сервис статуса заявки и его �
 
 ```bash
 export AGENT_CMD="codex exec -s workspace-write"
-# или Claude Code:
-export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
+# или Claude Code: make - для проверок, git diff и git log - для ревью
+export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" "Bash(git diff:*)" "Bash(git log:*)" --'
 WORK_ITEM=work/0001-claim-status bash scripts/agent.sh prompts/implement.md
 ```
 

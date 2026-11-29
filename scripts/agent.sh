@@ -3,7 +3,7 @@
 # Команда агента берётся из AGENT_CMD, промпт передаётся последним аргументом.
 # AGENT_CMD может содержать флаги с кавычками, например:
 #   AGENT_CMD="codex exec -s workspace-write"
-#   AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
+#   AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" "Bash(git diff:*)" "Bash(git log:*)" --'
 # Агенту нужно разрешить писать файлы: без -s workspace-write Codex работает только
 # на чтение, а Claude Code без --permission-mode ждёт подтверждения. Флаг
 # --allowedTools принимает несколько значений, поэтому команда Claude кончается на --.

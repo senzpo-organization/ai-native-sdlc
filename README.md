@@ -24,8 +24,8 @@ make install
 
 ```bash
 export AGENT_CMD="codex exec -s workspace-write"
-# или Claude Code:
-export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
+# или Claude Code: make - для проверок, git diff и git log - для ревью
+export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" "Bash(git diff:*)" "Bash(git log:*)" --'
 ```
 
 ## Прогнать демо
