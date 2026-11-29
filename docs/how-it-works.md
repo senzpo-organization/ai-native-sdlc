@@ -34,10 +34,10 @@ policy/pre-commit           шлюз в pre-commit для агентов без 
 scripts/agent.sh            вызов любого агента без интерактива
 scripts/check_artifacts.py  проверка CI: src/ меняется только по одобренному plan.md
 scripts/new_work.sh         новая задача из шаблона
-scripts/demo.sh             прогон цикла без LLM
+scripts/demo.sh             демо цикла: без агента и ключа API
 evals/cases/                кейсы evals: задача и проверки приёмки
 evals/run.py                раннер evals
-evals/stub_agent.py         заглушка агента для evals без модели
+evals/stub_agent.py         заглушка агента с заранее записанными ответами
 monitor/detect.py           детектор выхода метрики за контрольные границы
 monitor/bands.yaml          уровни реагирования 1σ/2σ/3σ
 monitor/sample_metrics.csv  пример метрики с выбросом
