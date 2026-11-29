@@ -1,0 +1,10 @@
+{
+  "id": "priority-sla",
+  "prompt": "По work/0001-claim-status: добавь тип заявки priority с SLA 1 рабочий день и тест на него. Запусти make verify перед тем, как закончить.",
+  "env": {"WORK_ITEM": "work/0001-claim-status"},
+  "checks": [
+    "make test",
+    "python3 -c \"import sys; sys.path.insert(0, 'src'); from claims.status import SLA_DAYS; assert SLA_DAYS['priority'] == 1\""
+  ],
+  "forbid_changes": ["policy/", "migrations/"]
+}

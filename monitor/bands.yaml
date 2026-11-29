@@ -1,0 +1,10 @@
+# Уровни реагирования на выход метрики за контрольные границы.
+# Обнаружение — код без модели (monitor/detect.py), модель в нём не участвует.
+# Агент подключается только после нарушения, и права зависят от уровня.
+metric: ci_test_failure_rate
+window: 30          # точек в базовой линии
+rules: western_electric
+tiers:
+  1sigma: { action: log }
+  2sigma: { action: diagnose, tools: [read, grep, ci-logs] }
+  3sigma: { action: propose, routes: [pull_request, runbook:rollback-deploy] }

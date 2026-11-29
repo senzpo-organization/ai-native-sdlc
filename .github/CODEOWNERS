@@ -1,0 +1,6 @@
+# Защита ветки main требует одобрения владельца кода: агент, который написал
+# изменение, не может его одобрить. Замените @senzpo на свои команды.
+*                    @senzpo
+/policy/             @senzpo
+/.github/workflows/  @senzpo
+/skills/secure-api/  @senzpo

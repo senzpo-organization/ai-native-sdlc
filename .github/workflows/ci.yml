@@ -1,0 +1,58 @@
+# Проверки: тесты, линтер, проверка артефактов, шлюз по файлам.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      # shell: bash включает pipefail, иначе tee скроет падение.
+      - run: make test lint 2>&1 | tee ci.log
+        shell: bash
+      - run: shellcheck scripts/*.sh policy/pre-commit 2>&1 | tee -a ci.log
+        shell: bash
+
+      - name: Изменения src/ только с одобренным plan.md
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: python3 scripts/check_artifacts.py --base "origin/$BASE"
+
+      # Для агентов без хуков перед действием шлюз срабатывает здесь, на файлах PR.
+      - name: Шлюз по файлам агентского PR
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'agent/')
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          export WORK_ITEM="$(grep -oE '[0-9]{4}' <<<"$BRANCH" | head -n1)"
+          git diff --name-only "origin/$BASE...HEAD" | xargs -r python3 policy/guard.py --files
+
+      # Первый шаг агента в пайплайне - только чтение: разобрать, почему упала сборка.
+      - name: Разбор упавшей сборки агентом (только чтение)
+        if: failure() && vars.AGENT_CMD != ''
+        env:
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          AGENT_INSTALL: ${{ vars.AGENT_INSTALL }}
+          AGENT_TASK_MODE: readonly
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          bash -c "$AGENT_INSTALL"
+          bash scripts/agent.sh prompts/triage.md "$(tail -n 200 ci.log 2>/dev/null)" >> "$GITHUB_STEP_SUMMARY"

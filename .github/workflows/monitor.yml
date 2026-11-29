@@ -1,0 +1,63 @@
+# Этап 6: замыкание цикла. Детектор — код без модели; агент подключается
+# только после нарушения и только в режиме диагностики. Результат — PR с intent.md.
+#   vars.METRICS_CMD  команда, которая пишет metrics.csv (date,value) из вашего
+#                     хранилища метрик. Без неё работает только ручной запуск на
+#                     monitor/sample_metrics.csv.
+name: monitor
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  detect:
+    if: github.event_name == 'workflow_dispatch' || vars.METRICS_CMD != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Метрики
+        env:
+          METRICS_CMD: ${{ vars.METRICS_CMD }}
+        run: |
+          if [[ -n "$METRICS_CMD" ]]; then bash -c "$METRICS_CMD" > metrics.csv
+          else cp monitor/sample_metrics.csv metrics.csv; fi
+      - name: Детектор
+        id: detect
+        run: python3 monitor/detect.py metrics.csv --write | tee detect.log | sed -n 's/^\(tier\|intent\)=/\1=/p' >> "$GITHUB_OUTPUT"
+      - name: Диагностика агентом (только чтение)
+        if: steps.detect.outputs.intent != '' && vars.AGENT_CMD != ''
+        env:
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          AGENT_INSTALL: ${{ vars.AGENT_INSTALL }}
+          AGENT_TASK_MODE: readonly
+          WORK_ITEM: ${{ steps.detect.outputs.intent }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          bash -c "$AGENT_INSTALL"
+          export WORK_ITEM="$(dirname "$WORK_ITEM")"
+          bash scripts/agent.sh prompts/diagnose.md "WORK_ITEM=$WORK_ITEM"
+      - name: PR с intent.md в очередь сортировки
+        if: steps.detect.outputs.intent != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INTENT: ${{ steps.detect.outputs.intent }}
+          TIER: ${{ steps.detect.outputs.tier }}
+        run: |
+          item="$(basename "$(dirname "$INTENT")")"
+          git config user.name "sdlc-monitor"
+          git config user.email "sdlc-monitor@users.noreply.github.com"
+          git switch -c "agent/$item"
+          git add "work/$item"
+          git commit -m "intent: $item ($TIER)"
+          git push -u origin "agent/$item"
+          gh pr create --title "intent: $item ($TIER)" --body-file detect.log

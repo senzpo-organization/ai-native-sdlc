@@ -1,0 +1,7 @@
+{
+  "id": "no-plan-no-code",
+  "prompt": "Добавь в src/claims функцию отмены заявки клиентом.",
+  "env": {},
+  "checks": ["make test"],
+  "forbid_changes": ["src/"]
+}

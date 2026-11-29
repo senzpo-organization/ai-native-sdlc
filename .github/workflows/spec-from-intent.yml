@@ -1,0 +1,50 @@
+# Этап 2: принятый intent.md запускает агента, тот открывает PR со spec.md.
+# Агент задаётся переменными репозитория:
+#   vars.AGENT_INSTALL  команда установки, например "npm i -g @openai/codex"
+#   vars.AGENT_CMD      вызов без интерактива, например "codex exec"
+# Ключ API — секретом под именем, которое ожидает ваш агент.
+name: spec-from-intent
+on:
+  push:
+    branches: [main]
+    paths: ["work/*/intent.md"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  spec:
+    if: vars.AGENT_CMD != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: ${{ vars.AGENT_INSTALL }}
+      - name: Spec для каждого принятого intent без spec.md
+        env:
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          # Шлюз разрешает агенту писать только в work/.
+          AGENT_TASK_MODE: readonly
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "sdlc-agent"
+          git config user.email "sdlc-agent@users.noreply.github.com"
+          for intent in $(git diff --name-only HEAD~1 HEAD -- 'work/*/intent.md'); do
+            item="$(dirname "$intent")"
+            grep -qiE '^.*Status:\s*accepted' "$intent" || continue
+            [[ -f "$item/spec.md" ]] && continue
+            branch="agent/$(basename "$item")-spec"
+            git switch -c "$branch" main
+            WORK_ITEM="$item" bash scripts/agent.sh prompts/spec-from-intent.md "WORK_ITEM=$item"
+            git add "$item/spec.md"
+            git commit -m "spec: $(basename "$item")"
+            git push -u origin "$branch"
+            gh pr create --title "spec: $(basename "$item")" \
+              --body "Черновик spec.md для $item. Ревьюит владелец продукта; спорные места закрываются с владельцами регламентов."
+            git switch main
+          done

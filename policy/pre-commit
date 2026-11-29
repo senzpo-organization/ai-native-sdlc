@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Git pre-commit hook: запасной вариант для агентов без хуков перед действием.
+# Установка: ln -s ../../policy/pre-commit .git/hooks/pre-commit
+# Срабатывает только в сессии агента (AGENT_SESSION=1), коммиты людей не трогает.
+set -euo pipefail
+if [[ "${AGENT_SESSION:-}" != "1" ]]; then
+  exit 0
+fi
+exec python3 "$(git rev-parse --show-toplevel)/policy/guard.py" --staged

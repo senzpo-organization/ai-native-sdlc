@@ -1,0 +1,37 @@
+# Этап 4: evals конфигурации агента. Запускаются на любое изменение того,
+# что направляет агента, и по ночам — чтобы поймать смену поведения модели.
+name: evals
+on:
+  pull_request:
+    paths:
+      - AGENTS.md
+      - REVIEW.md
+      - skills/**
+      - agents/**
+      - prompts/**
+      - policy/**
+      - evals/**
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    if: vars.AGENT_CMD != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ${{ vars.AGENT_INSTALL }}
+      - run: python3 evals/run.py --min-pass 0.9
+        env:
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
