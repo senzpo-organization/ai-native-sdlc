@@ -19,10 +19,13 @@ make install
 
 Укажите, каким агентом выполнять шаги. Нужна команда, которая запускает агента на одну
 задачу: он получает промпт, выполняет его и завершается, не дожидаясь ответа человека.
-У большинства CLI-агентов для этого есть отдельный режим:
+Агенту нужно разрешить писать файлы в репозитории: в этом режиме Codex по умолчанию
+работает только на чтение, а Claude Code ждёт подтверждения, которое некому дать.
 
 ```bash
-export AGENT_CMD="codex exec"   # или "claude -p", "gemini -p", свой скрипт
+export AGENT_CMD="codex exec -s workspace-write"
+# или Claude Code:
+export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
 ```
 
 ## Прогнать демо

@@ -20,9 +20,10 @@ lint:
 	$(PY) -m ruff check .
 
 # Проверка артефактов: изменения src/ относительно main покрыты одобренным планом.
+# Ссылка на задачу ищется в PR_BODY и в имени ветки (по умолчанию текущей).
 artifacts:
 	@if git rev-parse --verify -q origin/main >/dev/null; then \
-		$(PY) scripts/check_artifacts.py --base origin/main; \
+		BRANCH="$${BRANCH:-$$(git rev-parse --abbrev-ref HEAD)}" $(PY) scripts/check_artifacts.py --base origin/main; \
 	else echo "нет origin/main — проверка артефактов пропущена"; fi
 
 verify: test lint artifacts

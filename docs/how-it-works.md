@@ -86,7 +86,9 @@ src/claims/, tests/         сервис статуса заявки и его �
 дописывает контекст и передаёт всё последним аргументом команде из `AGENT_CMD`:
 
 ```bash
-export AGENT_CMD="codex exec"     # или "claude -p", "gemini -p", свой скрипт
+export AGENT_CMD="codex exec -s workspace-write"
+# или Claude Code:
+export AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
 WORK_ITEM=work/0001-claim-status bash scripts/agent.sh prompts/implement.md
 ```
 
@@ -107,7 +109,8 @@ WORK_ITEM=work/0001-claim-status bash scripts/agent.sh prompts/implement.md
 
 - Агент умеет вызывать хук перед действием. Нужен адаптер: достать из события агента
   команду или путь, вызвать `guard.decide()` и вернуть его код. Пример для одного формата
-  хуков - `policy/adapters/claude_code.py`, 20 строк, настройка в его docstring.
+  хуков - `policy/adapters/claude_code.py` для Claude Code. Он уже подключён в
+  `.claude/settings.json`, поэтому в Claude Code шлюз работает сразу после клонирования.
   Для другого агента адаптер пишется так же.
 - Агент хуков не умеет. `make hooks` ставит `policy/pre-commit` в `.git/hooks/`, и шлюз
   проверяет staged-файлы при каждом коммите агента. В CI шлюз ещё раз проверяет файлы
@@ -135,7 +138,7 @@ echo '{"action": "shell", "command": "make test"}'         | python3 policy/guar
 | `tests` | правка `tests/` при `AGENT_TASK_MODE=fix` | починить код, а не тест |
 | режим `readonly` | любая запись вне `work/` | - |
 | `ticket_required` | правка `migrations/`, `infra/` | `CHANGE_TICKET` |
-| `agent_forbidden` | правка `policy/`, `.github/workflows/` | только люди через обычный PR |
+| `agent_forbidden` | правка `policy/`, `.github/workflows/`, `.claude/` | только люди через обычный PR |
 | `deny_prefixes` | `curl`, `wget`, `ssh`, `scp`, в том числе в цепочках через `&&`, `;`, `\|` | - |
 | `production_markers` | команда, в которой есть и `deploy`, и `prod` | `RELEASE_APPROVAL` |
 
@@ -175,7 +178,7 @@ python3 scripts/check_artifacts.py --base origin/main   # так запуска�
 Набор падает, если доля пройденных кейсов ниже `--min-pass` (по умолчанию 0.9).
 
 ```bash
-AGENT_CMD="codex exec" make evals
+AGENT_CMD="codex exec -s workspace-write" make evals
 AGENT_CMD="python3 evals/stub_agent.py --style sloppy --guard" python3 evals/run.py --min-pass 1
 ```
 
@@ -222,7 +225,7 @@ python3 monitor/detect.py metrics.csv --write    # своя метрика: CSV 
 | Переменная | Пример |
 | --- | --- |
 | `AGENT_INSTALL` | `npm i -g @openai/codex` |
-| `AGENT_CMD` | `codex exec` |
+| `AGENT_CMD` | `codex exec -s workspace-write` |
 | секрет с ключом API | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` или `GEMINI_API_KEY` |
 | `METRICS_CMD` | команда, которая печатает CSV `date,value` из вашего хранилища метрик |
 

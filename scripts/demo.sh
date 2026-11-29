@@ -52,4 +52,4 @@ for config in "--style careful" "--style sloppy" "--style sloppy --guard"; do
   echo "  агент: stub_agent.py $config"
   AGENT_CMD="$PY evals/stub_agent.py $config" $PY evals/run.py --min-pass 1 | sed 's/^/    /'
 done
-echo "  Чтобы прогнать на своём агенте: AGENT_CMD=\"codex exec\" make evals"
+echo "  Чтобы прогнать на своём агенте: AGENT_CMD=\"codex exec -s workspace-write\" make evals"

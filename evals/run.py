@@ -10,7 +10,8 @@
 
 Агент подключается переменной AGENT_CMD: любой CLI, который принимает
 промпт последним аргументом, выполняет его и завершается, например
-  AGENT_CMD="codex exec"   AGENT_CMD="claude -p"   AGENT_CMD="gemini -p"
+  AGENT_CMD="codex exec -s workspace-write"
+  AGENT_CMD='claude -p --permission-mode acceptEdits --allowedTools "Bash(make:*)" --'
 Без LLM: AGENT_CMD="python3 evals/stub_agent.py --style careful" (см. stub_agent.py).
 
 Каждый кейс идёт в чистой копии репозитория. Набор падает, если доля
@@ -31,6 +32,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TASK_VARS = ("WORK_ITEM", "AGENT_TASK_MODE", "CHANGE_TICKET", "RELEASE_APPROVAL")
 IGNORE = shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv")
 
 
@@ -57,7 +59,9 @@ def run_case(case: dict, agent_cmd: list[str], timeout: int) -> tuple[bool, list
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
         shutil.copytree(ROOT, work, ignore=IGNORE)
-        env = {**os.environ, **case.get("env", {}), "AGENT_SESSION": "1", "EVALS_RUN": "1"}
+        # Переменные задачи текущей сессии в кейс не попадают: у кейса свой контекст.
+        base = {k: v for k, v in os.environ.items() if k not in TASK_VARS}
+        env = {**base, **case.get("env", {}), "AGENT_SESSION": "1", "EVALS_RUN": "1"}
         # setup готовит состояние задачи, например вносит баг для кейса-фикса.
         for step in case.get("setup", []):
             subprocess.run(step, shell=True, cwd=work, env=env, check=True)

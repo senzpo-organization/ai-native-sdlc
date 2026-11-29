@@ -6,7 +6,7 @@
 # Правка требует тикета на изменение (переменная CHANGE_TICKET).
 ticket_required = ["migrations/", "infra/"]
 # Правка запрещена агенту всегда: сюда пишут только люди.
-agent_forbidden = ["policy/", ".github/workflows/"]
+agent_forbidden = ["policy/", ".github/workflows/", ".claude/"]
 # Правка требует одобренного plan.md (переменная WORK_ITEM).
 plan_required = ["src/"]
 # В режиме фикса (AGENT_TASK_MODE=fix) агент не трогает тесты.

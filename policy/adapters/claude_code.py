@@ -5,10 +5,7 @@
 Для другого агента пишется такой же адаптер на 20 строк:
 достать из события команду или путь и вызвать guard.decide().
 
-Подключение в .claude/settings.json:
-  {"hooks": {"PreToolUse": [{"matcher": "Bash|Edit|Write|MultiEdit",
-    "hooks": [{"type": "command",
-               "command": "python3 policy/adapters/claude_code.py"}]}]}}
+Подключён в .claude/settings.json этого репозитория (хук PreToolUse).
 """
 
 import json
@@ -30,7 +27,9 @@ def main() -> int:
     if tool == "Bash":
         request = {"action": "shell", "command": tool_input.get("command", "")}
     elif tool in EDIT_TOOLS:
-        request = {"action": "edit", "path": tool_input.get("file_path", "")}
+        # У NotebookEdit путь лежит в notebook_path, у остальных инструментов правки - в file_path.
+        path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
+        request = {"action": "edit", "path": path}
     else:
         return 0
 

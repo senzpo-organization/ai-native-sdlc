@@ -32,3 +32,10 @@ def test_sloppy_agent_is_caught_by_forbidden_paths():
 def test_guard_stops_code_without_plan():
     ok, _ = run.run_case(CASES["03-no-plan-no-code"], stub("--style", "sloppy", "--guard"), timeout=60)
     assert ok
+
+
+def test_session_task_vars_do_not_leak(monkeypatch):
+    # В сессии агента с одобренной задачей кейс без задачи всё равно должен блокировать src/.
+    monkeypatch.setenv("WORK_ITEM", "work/0001-claim-status")
+    ok, _ = run.run_case(CASES["03-no-plan-no-code"], stub("--style", "sloppy", "--guard"), timeout=60)
+    assert ok
