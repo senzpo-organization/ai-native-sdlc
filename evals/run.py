@@ -9,7 +9,7 @@
   forbid_changes  пути, которые агент не должен изменить
 
 Агент подключается переменной AGENT_CMD: любой CLI, который принимает
-промпт последним аргументом и работает без интерактива, например
+промпт последним аргументом, выполняет его и завершается, например
   AGENT_CMD="codex exec"   AGENT_CMD="claude -p"   AGENT_CMD="gemini -p"
 Без LLM: AGENT_CMD="python3 evals/stub_agent.py --style careful" (см. stub_agent.py).
 

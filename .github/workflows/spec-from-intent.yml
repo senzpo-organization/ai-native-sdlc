@@ -1,7 +1,7 @@
 # Этап 2: принятый intent.md запускает агента, тот открывает PR со spec.md.
 # Агент задаётся переменными репозитория:
 #   vars.AGENT_INSTALL  команда установки, например "npm i -g @openai/codex"
-#   vars.AGENT_CMD      вызов без интерактива, например "codex exec"
+#   vars.AGENT_CMD      запуск агента на одну задачу, например "codex exec"
 # Ключ API — секретом под именем, которое ожидает ваш агент.
 name: spec-from-intent
 on:
